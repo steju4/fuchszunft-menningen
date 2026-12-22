@@ -53,5 +53,5 @@ export const termine = [
   { datum: '16.11.', jahr: '2026', zeit: '20:00', wtag: 'MO', titel: 'Zunftstube geöffnet', ort: 'Zunftstube', highlight: false },
   { datum: '30.11.', jahr: '2026', zeit: '20:00', wtag: 'MO', titel: 'Zunftstube geöffnet', ort: 'Zunftstube', highlight: false },
   { datum: '14.12.', jahr: '2026', zeit: '20:00', wtag: 'MO', titel: 'Zunftstube geöffnet', ort: 'Zunftstube', highlight: false },
-  { datum: '31.12.', jahr: '2026', zeit: '14:00', wtag: 'DO', titel: 'Silvester-Baschen', ort: 'Zunftstube', highlight: false }
+  { datum: '31.12.', jahr: '2026', zeit: '14:00', wtag: 'DO', titel: 'Silvester-Paschen', ort: 'Zunftstube', highlight: false }
 ];
