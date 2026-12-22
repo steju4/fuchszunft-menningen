@@ -48,6 +48,11 @@
     <priority>0.5</priority>
   </url>
   <url>
+    <loc>https://fuchszunft-menningen.de/downloads</loc>
+    <lastmod>2026-12-22</lastmod>
+    <priority>0.5</priority>
+  </url>
+  <url>
     <loc>https://fuchszunft-menningen.de/geschichte</loc>
     <lastmod>2026-01-01</lastmod>
     <priority>0.6</priority>

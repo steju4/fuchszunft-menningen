@@ -32,6 +32,8 @@ function parseTerminStartDate(termin) {
   const month = parseInt(monat, 10);
   const year = parseInt(termin.jahr, 10);
 
+  if (!termin.zeit) return `${year}-${pad(month)}-${pad(day)}`;
+
   const zeitMatch = termin.zeit.match(/(\d{1,2}):(\d{2})/);
   const hour = zeitMatch ? parseInt(zeitMatch[1], 10) : 10;
   const minute = zeitMatch ? parseInt(zeitMatch[2], 10) : 0;

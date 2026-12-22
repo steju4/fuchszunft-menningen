@@ -79,7 +79,7 @@ const Countdown = () => {
         </div>
         {nextEvent && (
           <div className="text-stone-400 text-sm mt-1">
-             {nextEvent.datum}{nextEvent.jahr} &bull; {nextEvent.ort}
+             {nextEvent.datum}{nextEvent.jahr} &bull; {nextEvent.ort}{!nextEvent.zeit && ' • Uhrzeit folgt'}
           </div>
         )}
       </div>

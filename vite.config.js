@@ -1,5 +1,30 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
+import { termine } from './src/data/termineData.js'
+import { CALENDAR_PATH, generateCalendarFeed } from './src/utils/calendar.js'
+
+// Kalenderabo im Produktionsbuild und im lokalen Entwicklungsserver.
+function calendarFeed() {
+  return {
+    name: 'calendar-feed',
+    configureServer(server) {
+      server.middlewares.use((request, response, next) => {
+        if (request.url?.split('?')[0] !== CALENDAR_PATH) return next();
+        if (request.method !== 'GET' && request.method !== 'HEAD') return next();
+        response.setHeader('Content-Type', 'text/calendar; charset=utf-8');
+        response.setHeader('Cache-Control', 'no-cache');
+        response.end(request.method === 'HEAD' ? undefined : generateCalendarFeed(termine));
+      });
+    },
+    generateBundle() {
+      this.emitFile({
+        type: 'asset',
+        fileName: CALENDAR_PATH.slice(1),
+        source: generateCalendarFeed(termine),
+      });
+    },
+  };
+}
 
 // Plugin: Hero-Hintergrundbild vorab laden via <link rel="preload">
 function preloadHeroImage() {
@@ -52,7 +77,7 @@ function preloadHeroImage() {
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), preloadHeroImage()],
+  plugins: [react(), preloadHeroImage(), calendarFeed()],
   build: {
     rolldownOptions: {
       output: {

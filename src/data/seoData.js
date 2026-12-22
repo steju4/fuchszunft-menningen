@@ -14,6 +14,7 @@ export const PAGE_TABS = [
   'geschichte',
   'zunftstube',
   'kontakt',
+  'downloads',
   'impressum',
   'datenschutz',
 ];
@@ -58,6 +59,11 @@ const seoData = {
     title: 'Kontakt | Fuchszunft Menningen',
     desc: 'Kontakt zur Fuchszunft Menningen e.V. - Wir freuen uns auf deine Nachricht.',
     url: `${BASE_URL}/kontakt`,
+  },
+  downloads: {
+    title: 'Downloads | Fuchszunft Menningen',
+    desc: 'Mitgliedsantrag, SEPA-Lastschriftmandat und weitere Dokumente der Fuchszunft Menningen e.V.',
+    url: `${BASE_URL}/downloads`,
   },
   impressum: {
     title: 'Impressum | Fuchszunft Menningen',
