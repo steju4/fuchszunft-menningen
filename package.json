@@ -4,7 +4,7 @@
   "version": "0.0.0",
   "type": "module",
   "engines": {
-    "node": "24.x"
+    "node": "26.x"
   },
   "scripts": {
     "dev": "vite",
@@ -16,28 +16,28 @@
   },
   "dependencies": {
     "@vercel/analytics": "^2.0.1",
-    "@vercel/speed-insights": "^2.0.0",
+    "@vercel/speed-insights": "^2.1.1",
     "jspdf": "^4.1.0",
-    "lucide-react": "^1.61.0",
+    "lucide-react": "^1.95.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "yet-another-react-lightbox": "^3.32.2"
+    "yet-another-react-lightbox": "^3.33.2"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "@tailwindcss/postcss": "^4.3.3",
-    "@types/react": "^19.3.0",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "@vitejs/plugin-react": "^6.1.2",
-    "baseline-browser-mapping": "^2.11.32",
-    "eslint": "^10.13.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "baseline-browser-mapping": "^2.11.46",
+    "eslint": "^10.17.0",
     "eslint-plugin-react-hooks": "^7.0.1",
-    "eslint-plugin-react-refresh": "^0.5.7",
-    "globals": "^17.13.0",
-    "postcss": "^8.5.31",
-    "tailwindcss": "^4.3.3",
-    "terser": "^5.51.2",
-    "vite": "^8.3.5",
-    "vitest": "^5.0.5"
+    "eslint-plugin-react-refresh": "^0.5.8",
+    "globals": "^17.15.1",
+    "postcss": "^8.5.35",
+    "tailwindcss": "^4.3.5",
+    "terser": "^5.51.4",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
   }
 }
