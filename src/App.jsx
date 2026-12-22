@@ -26,6 +26,7 @@ const FigurenSection = lazy(() => import('./sections/FigurenSection'));
 const GeschichteSection = lazy(() => import('./sections/GeschichteSection'));
 const ZunftstubeSection = lazy(() => import('./sections/ZunftstubeSection'));
 const KontaktSection = lazy(() => import('./sections/KontaktSection'));
+const DownloadsSection = lazy(() => import('./sections/DownloadsSection'));
 const ImpressumSection = lazy(() => import('./sections/ImpressumSection'));
 const DatenschutzSection = lazy(() => import('./sections/DatenschutzSection'));
 
@@ -181,6 +182,12 @@ const App = () => {
         return (
           <Suspense fallback={<LoadingSpinner />}>
             <KontaktSection />
+          </Suspense>
+        );
+      case 'downloads':
+        return (
+          <Suspense fallback={<LoadingSpinner />}>
+            <DownloadsSection />
           </Suspense>
         );
       case 'impressum':

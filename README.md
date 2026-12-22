@@ -13,7 +13,7 @@ Das Projekt wurde mit modernen Web-Technologien entwickelt, um eine schnelle und
 *   **Icons:** [Lucide React](https://lucide.dev/)
 *   **Features:**
     *   Dynamischer PDF-Export für Termine (jspdf)
-    *   Kalender-Export (ics)
+    *   Kalender-Export und öffentliches iCalendar-Abonnement
     *   Performance Monitoring (@vercel/analytics, @vercel/speed-insights)
 
 ##  Hosting & Deployment
@@ -40,6 +40,21 @@ Wir verwenden ein einfaches Branching-Modell für die Entwicklung:
 2.  Testen der Änderungen in der Preview-Umgebung.
 3.  Merge von dev nach main, um die Änderungen live zu schalten.
 
+### Kalenderabonnement
+
+Der Build erzeugt automatisch `dist/kalender.ics` aus `src/data/termineData.js`. Der öffentliche Link ist `https://fuchszunft-menningen.de/kalender.ics`. Das Abo enthält alle zukünftigen und die vergangenen 12 Monate zum Zeitpunkt des Builds. Jeder neue Deployment-Build berechnet das Zeitfenster neu; ältere Termine bleiben in den Quelldaten erhalten.
+
+Für neue Termine eine eindeutige `id` vergeben (z. B. `termin-2027-001`). Bei Änderungen an einem bestehenden Termin dieselbe ID beibehalten und `sequence` um eins erhöhen (Standard 0). So können Kalender-Apps denselben Termin wiedererkennen. Die Aktualisierungsintervalle bestimmt die Kalender-App.
+
+### Downloads
+
+Die PDF- und Word-Formulare für die Seite `/downloads` werden in `src/assets/downloads/` abgelegt:
+
+* `Mitgliedsantrag.pdf` und `Mitgliedsantrag.docx`
+* `Einzugermächtigung A5.pdf` und `Einzugermächtigung A5.docx`
+
+Sobald eine Datei vorhanden ist, wird der zugehörige Download auf der Webseite automatisch angeboten. Weitere Dokumente können in `src/sections/DownloadsSection.jsx` ergänzt werden.
+
 ##  Autor & Kontakt
 
 Entwickelt und gepflegt von **Julian Stengele** für die Fuchszunft Menningen e.V.
@@ -47,4 +62,4 @@ Entwickelt und gepflegt von **Julian Stengele** für die Fuchszunft Menningen e.
 Bei Fragen oder technischen Problemen bitte ein Issue im GitHub-Repository erstellen oder direkt Kontakt aufnehmen.
 
 ---
-*Fuchs - Narro!* 
+*Fuchs - Narro!*

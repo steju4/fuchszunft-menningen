@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { Clock, MapPin, Download, Calendar, ChevronDown, ChevronUp } from 'lucide-react';
 import { termine } from '../data/termineData';
 import { buildTermineEventsJsonLd } from '../utils/eventSchema';
+import { generateICS } from '../utils/calendar.js';
+import CalendarSubscription from '../components/CalendarSubscription';
 
 const AktuellesSection = () => {
   const [showAllPast, setShowAllPast] = useState(false);
@@ -35,54 +37,6 @@ const AktuellesSection = () => {
   const futureToShow = 4;
   const hiddenFutureCount = Math.max(0, futureCount - futureToShow);
 
-  const generateICS = (terminListe) => {
-    let icsContent = "BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:-//Fuchszunft Menningen//Website//DE\nCALSCALE:GREGORIAN\nMETHOD:PUBLISH\n";
-    
-    terminListe.forEach(termin => {
-       const [tag, monat] = termin.datum.split('.');
-       const jahr = termin.jahr;
-       
-       // Zeit parsen
-       let stunde = 10; 
-       let minute = 0;
-       
-       if (termin.zeit !== 'Tagsüber' && termin.zeit !== 'Abends') {
-         const zeitMatch = termin.zeit.match(/(\d{1,2}):?(\d{2})?/);
-         if (zeitMatch) {
-           stunde = parseInt(zeitMatch[1]);
-           minute = zeitMatch[2] ? parseInt(zeitMatch[2]) : 0;
-         }
-       } else if (termin.zeit === 'Abends') {
-         stunde = 19;
-       }
-
-       const pad = (n) => n < 10 ? '0' + n : n;
-       const formatDT = (y, m, d, h, min) => `${y}${pad(m)}${pad(d)}T${pad(h)}${pad(min)}00`;
-       
-       const start = formatDT(jahr, parseInt(monat), parseInt(tag), stunde, minute);
-       
-       // Dauer: Standard 3h
-       const end = formatDT(jahr, parseInt(monat), parseInt(tag), stunde + 3, minute);
-       const now = new Date().toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
-       const uid = `${jahr}${monat}${tag}-${stunde}${minute}@fuchszunft-menningen.de`;
-
-       icsContent += `BEGIN:VEVENT
-UID:${uid}
-DTSTAMP:${now}
-DTSTART:${start}
-DTEND:${end}
-SUMMARY:${termin.titel}
-DESCRIPTION:${termin.desc || 'Fasnet Veranstaltung'}
-LOCATION:${termin.ort}
-STATUS:CONFIRMED
-END:VEVENT
-`;
-    });
-
-    icsContent += "END:VCALENDAR";
-    return icsContent;
-  };
-
   const downloadICS = (content, filename) => {
       const blob = new Blob([content], { type: 'text/calendar;charset=utf-8' });
       const link = document.createElement('a');
@@ -95,7 +49,7 @@ END:VEVENT
 
   const exportAllToCalendar = () => {
     const content = generateICS(termine);
-    downloadICS(content, 'Fasnet-Termine-2026.ics');
+    downloadICS(content, 'Fuchszunft-Termine.ics');
   };
 
   const exportSingleToCalendar = (termin) => {
@@ -111,9 +65,9 @@ END:VEVENT
     doc.setFontSize(20);
     doc.text('Fuchszunft Menningen e.V.', 20, 20);
     doc.setFontSize(16);
-    doc.text('Narrenfahrplan/Termine 2026', 20, 35);
+    doc.text('Termine', 20, 35);
     doc.setFontSize(10);
-    doc.text('Die wichtigsten Termine der Fasnet 2026', 20, 45);
+    doc.text('Die wichtigsten Termine der Fuchszunft', 20, 45);
     
     // Linie
     doc.line(20, 50, 190, 50);
@@ -121,8 +75,12 @@ END:VEVENT
     let yPos = 65;
     
     termine.forEach((termin) => {
+      doc.setFont(undefined, 'normal');
+      doc.setFontSize(9);
+      const descriptionLines = termin.desc ? doc.splitTextToSize(`Details: ${termin.desc}`, 170) : [];
+      const entryHeight = descriptionLines.length ? 45 + (descriptionLines.length - 1) * 4 : 35;
       // Prüfen ob neue Seite nötig
-      if (yPos > 270) {
+      if (yPos + entryHeight > 280) {
         doc.addPage();
         yPos = 20;
       }
@@ -140,17 +98,15 @@ END:VEVENT
       // Zeit und Ort
       doc.setFont(undefined, 'normal');
       doc.setFontSize(10);
-      doc.text(`Zeit: ${termin.zeit}`, 20, yPos + 16);
+      doc.text(`Zeit: ${termin.zeit || 'Uhrzeit folgt'}`, 20, yPos + 16);
       doc.text(`Ort: ${termin.ort}`, 20, yPos + 24);
       
       // Beschreibung falls vorhanden
-      if (termin.desc) {
+      if (descriptionLines.length) {
         doc.setFontSize(9);
-        doc.text(`Details: ${termin.desc}`, 20, yPos + 32);
-        yPos += 45;
-      } else {
-        yPos += 35;
+        doc.text(descriptionLines, 20, yPos + 32);
       }
+      yPos += entryHeight;
       
       // Trennlinie
       doc.line(20, yPos - 5, 190, yPos - 5);
@@ -162,20 +118,38 @@ END:VEVENT
     for (let i = 1; i <= pageCount; i++) {
       doc.setPage(i);
       doc.setFontSize(8);
-      doc.text(`Fuchszunft Menningen e.V. | Fasnet 2026 | Seite ${i} von ${pageCount}`, 20, 290);
+      doc.text(`Fuchszunft Menningen e.V. | Seite ${i} von ${pageCount}`, 20, 290);
       doc.text('www.fuchszunft-menningen.de', 150, 290);
     }
     
     // PDF herunterladen
-    doc.save('Fasnet-Termine-2026.pdf');
+    doc.save('Fuchszunft-Termine.pdf');
   };
 
   return (
     <div className="container mx-auto px-4 py-12 max-w-4xl animate-fadeIn">
-      <div className="text-center mb-12">
-        <h2 className="text-4xl font-bold text-stone-800 dark:text-stone-100 mb-4">Termine 2026</h2>
+      <div className="text-center mb-8">
+        <h2 className="text-4xl font-bold text-stone-800 dark:text-stone-100 mb-4">Termine</h2>
         <p className="text-stone-600 dark:text-stone-300 text-lg">Die wichtigsten Termine auf einen Blick.</p>
       </div>
+
+      <aside className="mb-12 rounded-2xl border border-orange-200 dark:border-orange-800 bg-orange-50 dark:bg-orange-900/20 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center gap-4">
+        <div className="flex items-start gap-4 grow">
+          <div className="shrink-0 rounded-xl bg-orange-100 dark:bg-orange-900/50 text-orange-600 dark:text-orange-400 p-3">
+            <Calendar size={24} aria-hidden="true" />
+          </div>
+          <div>
+            <div className="flex items-center flex-wrap gap-2 mb-1">
+              <span className="inline-flex rounded-full px-2.5 py-0.5 text-xs font-bold bg-orange-600 text-white">Neu</span>
+              <h3 className="text-lg font-bold text-stone-800 dark:text-stone-100">Deine Fuchszunft-Termine im eigenen Kalender</h3>
+            </div>
+            <p className="text-sm leading-relaxed text-stone-600 dark:text-stone-300">Abonniere unseren Kalender einmalig und erhalte neue Termine und Änderungen automatisch in deiner Kalender-App (Apple Kalender, Google Kalender, Samsung Kalender usw.).</p>
+          </div>
+        </div>
+        <a href="#kalenderabo" className="shrink-0 inline-flex items-center justify-center gap-2 rounded-lg bg-orange-600 hover:bg-orange-700 text-white px-4 py-3 font-semibold transition-colors">
+          Kalender abonnieren <ChevronDown size={18} aria-hidden="true" />
+        </a>
+      </aside>
 
       <div className="relative border-l-4 border-stone-200 dark:border-stone-700 ml-4 md:ml-8 space-y-8">
         {hiddenPastCount > 0 && !showAllPast && (
@@ -219,7 +193,7 @@ END:VEVENT
                 
                 <div className="flex items-center gap-2 self-start md:self-start">
                   <div className={`flex items-center gap-2 text-stone-500 dark:text-stone-400 bg-white/50 dark:bg-stone-900/50 rounded-full whitespace-nowrap border border-stone-100 dark:border-stone-700 ${termin.isPast ? 'px-2 py-0.5 text-sm' : 'px-3 py-1'}`}>
-                    <Clock size={termin.isPast ? 12 : 14} /> {termin.zeit}
+                    <Clock size={termin.isPast ? 12 : 14} /> {termin.zeit || 'Uhrzeit folgt'}
                   </div>
                    {!termin.isPast && (
                      <button 
@@ -295,8 +269,10 @@ END:VEVENT
         )}
       </div>
 
-      <div className="mt-12 text-center bg-stone-100 dark:bg-stone-800 p-8 rounded-xl">
-        <h3 className="font-bold text-stone-800 dark:text-stone-100 mb-4">Nichts mehr verpassen?</h3>
+      <CalendarSubscription />
+
+      <div className="mt-6 text-center bg-stone-100 dark:bg-stone-800 p-8 rounded-xl">
+        <h3 className="font-bold text-stone-800 dark:text-stone-100 mb-4">Termine herunterladen</h3>
         <div className="flex flex-col sm:flex-row gap-4 justify-center">
           <button 
             onClick={exportToPDF}
@@ -308,11 +284,11 @@ END:VEVENT
             onClick={exportAllToCalendar}
             className="text-green-600 dark:text-green-400 font-bold hover:underline flex items-center justify-center gap-2 transition-colors hover:text-green-800 dark:hover:text-green-300 bg-white dark:bg-stone-700 px-4 py-2 rounded-lg border border-green-200 dark:border-green-800 hover:bg-green-50 dark:hover:bg-green-900/30 shadow-xs"
           >
-            <Calendar size={18} /> Alle in Kalender importieren
+            <Calendar size={18} /> Einmaliger Kalenderimport
           </button>
         </div>
         <p className="text-xs text-stone-500 dark:text-stone-400 mt-3">
-          ICS-Datei funktioniert mit Outlook, Google Calendar, Apple Calendar und allen anderen Kalender-Apps
+          Der einmalige Import wird bei späteren Terminänderungen nicht automatisch aktualisiert.
         </p>
       </div>
     </div>

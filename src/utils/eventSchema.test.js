@@ -75,6 +75,13 @@ describe('buildTermineEventsJsonLd', () => {
     expect(event.startDate).toBe('2026-01-01T10:00:00+01:00');
   });
 
+  it('gibt nur das Datum aus, wenn die Uhrzeit noch nicht bekannt ist', () => {
+    const [event] = buildTermineEventsJsonLd([
+      { datum: '16.01.', jahr: '2027', zeit: null, titel: 'Umzug', ort: 'Boll' },
+    ]);
+    expect(event.startDate).toBe('2027-01-16');
+  });
+
   it('behält die Reihenfolge und Anzahl der übergebenen Termine bei', () => {
     const termine = [
       { datum: '01.01.', jahr: '2026', zeit: '10:00', titel: 'Erster', ort: 'A' },
